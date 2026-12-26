@@ -5,41 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hora Cero · Primeras horas de búsqueda</title>
 <meta name="description" content="Herramienta gratuita para familias en México: pasos de las primeras horas, contador de tiempo y ficha de búsqueda. Sin reconocimiento facial y sin enviar fotos a ningún servidor.">
-<meta name="theme-color" content="#B3261E">
+<meta name="theme-color" content="#FAFAF8">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#FFFFFF;--ink:#1B1F2A;--soft:#566074;--line:#D8DDE8;--panel:#F3F6FB;--red:#B3261E;--btn:#1B3A8C;--btnink:#FFFFFF}
-@media (prefers-color-scheme:dark){:root{--bg:#10141F;--ink:#EEF1F8;--soft:#AAB3C7;--line:#2A3248;--panel:#18203A;--red:#E0574E;--btn:#8FB0FF;--btnink:#10141F}}
+:root{--bg:#FAFAF8;--ink:#16181D;--soft:#6B7280;--line:#E5E7EB;--line2:#D1D5DB;--card:#FFFFFF;--red:#C62828;--tint:#FDECEA;--btn:#16181D;--btnink:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1115;--ink:#F3F4F6;--soft:#9CA3AF;--line:#262A33;--line2:#3A3F4B;--card:#171A21;--red:#F28B82;--tint:#2A1716;--btn:#F3F4F6;--btnink:#0F1115}}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:38rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
-h1{font-size:2rem;line-height:1.1;margin:.2rem 0 .6rem}
-h2{font-size:1.35rem;margin:2.2rem 0 .6rem}
-.alerta{background:var(--red);color:#fff;border-radius:.9rem;padding:1rem 1.1rem;font-weight:700;font-size:1.15rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:34rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:2.4rem;line-height:1.05;letter-spacing:-.02em;margin:0 0 .9rem}
+h2{font-size:1.1rem;font-weight:600;margin:2.4rem 0 .9rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.alerta{background:var(--tint);color:var(--red);border-left:4px solid var(--red);border-radius:.75rem;padding:.9rem 1rem;font-weight:600;margin:0 0 1rem}
 .soft{color:var(--soft)}
-.reloj{background:var(--panel);border-radius:.9rem;padding:1rem;margin-top:.8rem;text-align:center}
-.reloj strong{display:block;font-size:2.2rem;line-height:1.1}
+.reloj{border:1px solid var(--line);border-radius:1rem;padding:1.2rem;margin-top:.9rem;text-align:center;background:var(--card)}
+.reloj strong{display:block;font-size:2.6rem;line-height:1.1;letter-spacing:-.02em;margin:.2rem 0}
 ol.pasos{list-style:none;padding:0;margin:0}
-ol.pasos li{display:flex;gap:.8rem;align-items:flex-start;border-top:1px solid var(--line);padding:.9rem 0}
+ol.pasos li{display:flex;gap:.9rem;align-items:flex-start;border-top:1px solid var(--line);padding:1rem 0}
 ol.pasos li:last-child{border-bottom:1px solid var(--line)}
-ol.pasos input{width:1.5rem;height:1.5rem;margin-top:.2rem;flex:none}
+ol.pasos input{width:1.35rem;height:1.35rem;margin-top:.2rem;flex:none;accent-color:var(--ink)}
 ol.pasos label{flex:1}
-.fila{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
-.btn{display:inline-block;padding:.9rem 1.2rem;border-radius:.8rem;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
-.btn.o{background:transparent;color:var(--ink);border:2px solid var(--line)}
-form{display:grid;gap:.8rem;background:var(--panel);padding:1rem;border-radius:.9rem}
-label.f{display:grid;gap:.25rem;font-weight:600}
-label.c{display:flex;gap:.6rem;align-items:center;font-weight:600}
-input[type=text],input[type=tel],input[type=datetime-local],textarea,select{font:inherit;padding:.7rem;border-radius:.6rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fila{display:flex;flex-wrap:wrap;gap:.7rem;margin:.8rem 0}
+.fila .btn{flex:1 1 9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.2rem;padding:0 1.4rem;border-radius:999px;background:var(--btn);color:var(--btnink);border:1.5px solid var(--btn);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .08s,opacity .15s}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.98)}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--line2)}
+a.btn[href="tel:911"]{background:var(--red);border-color:var(--red);color:#fff}
+form{display:grid;gap:1rem;background:var(--card);border:1px solid var(--line);padding:1.2rem;border-radius:1.1rem}
+form .btn{width:100%}
+label.f{display:grid;gap:.35rem;font-weight:500;font-size:.92rem;color:var(--soft)}
+label.c{display:flex;gap:.7rem;align-items:center;font-weight:500}
+label.c input{width:1.35rem;height:1.35rem;accent-color:var(--ink)}
+input[type=text],input[type=tel],input[type=datetime-local],textarea,select{font:inherit;font-size:1rem;color:var(--ink);padding:.8rem .9rem;border-radius:.8rem;border:1.5px solid var(--line2);background:transparent;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
 textarea{min-height:4.2rem}
-#resultado{display:none;margin-top:1rem}
-#resultado img{width:100%;height:auto;border-radius:.6rem;border:1px solid var(--line)}
-.aviso{font-size:.92rem;color:var(--soft);border-left:4px solid var(--line);padding-left:.8rem;margin:1rem 0}
+#resultado{display:none;margin-top:1.4rem}
+#resultado img{width:100%;height:auto;border-radius:1rem;border:1px solid var(--line)}
+.aviso{font-size:.88rem;color:var(--soft);margin:1rem 0}
 #amber{display:none}
-:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
