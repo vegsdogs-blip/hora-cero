@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hora Cero · Primeras horas de búsqueda</title>
+<meta name="description" content="Herramienta gratuita para familias en México: pasos de las primeras horas, contador de tiempo y ficha de búsqueda. Sin reconocimiento facial y sin enviar fotos a ningún servidor.">
+<meta name="theme-color" content="#B3261E">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#FFFFFF;--ink:#1B1F2A;--soft:#566074;--line:#D8DDE8;--panel:#F3F6FB;--red:#B3261E;--btn:#1B3A8C;--btnink:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--bg:#10141F;--ink:#EEF1F8;--soft:#AAB3C7;--line:#2A3248;--panel:#18203A;--red:#E0574E;--btn:#8FB0FF;--btnink:#10141F}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:38rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
+h1{font-size:2rem;line-height:1.1;margin:.2rem 0 .6rem}
+h2{font-size:1.35rem;margin:2.2rem 0 .6rem}
+.alerta{background:var(--red);color:#fff;border-radius:.9rem;padding:1rem 1.1rem;font-weight:700;font-size:1.15rem}
+.soft{color:var(--soft)}
+.reloj{background:var(--panel);border-radius:.9rem;padding:1rem;margin-top:.8rem;text-align:center}
+.reloj strong{display:block;font-size:2.2rem;line-height:1.1}
+ol.pasos{list-style:none;padding:0;margin:0}
+ol.pasos li{display:flex;gap:.8rem;align-items:flex-start;border-top:1px solid var(--line);padding:.9rem 0}
+ol.pasos li:last-child{border-bottom:1px solid var(--line)}
+ol.pasos input{width:1.5rem;height:1.5rem;margin-top:.2rem;flex:none}
+ol.pasos label{flex:1}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.btn{display:inline-block;padding:.9rem 1.2rem;border-radius:.8rem;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink);border:2px solid var(--line)}
+form{display:grid;gap:.8rem;background:var(--panel);padding:1rem;border-radius:.9rem}
+label.f{display:grid;gap:.25rem;font-weight:600}
+label.c{display:flex;gap:.6rem;align-items:center;font-weight:600}
+input[type=text],input[type=tel],input[type=datetime-local],textarea,select{font:inherit;padding:.7rem;border-radius:.6rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:4.2rem}
+#resultado{display:none;margin-top:1rem}
+#resultado img{width:100%;height:auto;border-radius:.6rem;border:1px solid var(--line)}
+.aviso{font-size:.92rem;color:var(--soft);border-left:4px solid var(--line);padding-left:.8rem;margin:1rem 0}
+#amber{display:none}
+:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hora Cero</h1>
+  <p class="alerta">No esperes 72 horas. Reporta la desaparición de inmediato.</p>
+  <p class="soft">Herramienta gratuita de apoyo para familias. No sustituye a las autoridades. No usa reconocimiento facial y tus datos y fotos se quedan en tu teléfono.</p>
+
+  <h2>1. Llama ahora</h2>
+  <div class="fila">
+    <a class="btn" href="tel:911">Emergencias 911</a>
+    <a class="btn o" href="tel:089">Denuncia anónima 089</a>
+  </div>
+
+  <h2>2. Reloj de la búsqueda</h2>
+  <label class="f">¿Cuándo fue visto por última vez?<input type="datetime-local" id="cuando"></label>
+  <div class="reloj" aria-live="polite"><span class="soft">Tiempo transcurrido</span><strong id="tiempo">--</strong><span id="msg" class="soft">Escribe la fecha y hora para empezar.</span></div>
+
+  <h2>3. Pasos de las primeras horas</h2>
+  <p class="alerta" id="amber">Es menor de edad: pide que activen la Alerta Amber.</p>
+  <ol class="pasos" id="pasos"></ol>
+
+  <h2>4. Datos de la persona</h2>
+  <form id="forma" onsubmit="return false">
+    <label class="c"><input type="checkbox" id="menor"> Es menor de edad</label>
+    <label class="f">Foto reciente (no sale de tu teléfono)<input type="file" id="foto" accept="image/*"></label>
+    <label class="f">Nombre completo<input type="text" id="nombre" autocomplete="off"></label>
+    <label class="f">Edad<input type="text" id="edad" inputmode="numeric"></label>
+    <label class="f">Estatura y complexión<input type="text" id="estatura" placeholder="Ej. 1.65 m, delgada"></label>
+    <label class="f">Cabello y ojos<input type="text" id="cabello"></label>
+    <label class="f">Señas particulares<textarea id="senas" placeholder="Tatuajes, cicatrices, lunares…"></textarea></label>
+    <label class="f">Ropa que llevaba<input type="text" id="ropa"></label>
+    <label class="f">Último lugar<textarea id="visto"></textarea></label>
+    <label class="f">Teléfono de contacto<input type="tel" id="tel"></label>
+    <label class="f">Formato de la ficha<select id="formato"><option value="1350">Vertical (WhatsApp, Facebook)</option><option value="1920">Historia (9:16)</option></select></label>
+    <button class="btn" type="button" id="hacer">Crear ficha</button>
+    <button class="btn o" type="button" id="borrar">Borrar todos mis datos</button>
+  </form>
+
+  <div id="resultado">
+    <p><strong>Tu ficha está lista.</strong></p>
+    <img id="img" alt="Ficha de búsqueda creada">
+    <div class="fila">
+      <button class="btn" type="button" id="compartir">Compartir imagen</button>
+      <a class="btn o" id="bajar" download="ficha-busqueda.png" href="#">Guardar imagen</a>
+      <a class="btn o" id="wa" target="_blank" rel="noopener" href="#">Texto por WhatsApp</a>
+    </div>
+    <h2>Resumen para la autoridad</h2>
+    <textarea id="resumen" readonly rows="8"></textarea>
+    <div class="fila"><button class="btn o" type="button" id="copiar">Copiar resumen</button></div>
+    <p class="aviso">Antes de difundir la ficha, confirma los datos con la Fiscalía o la Comisión de Búsqueda de tu estado. Si hay una persona menor de edad, difunde solo con permiso de la familia y de la autoridad.</p>
+  </div>
+
+  <h2>Seguridad personal</h2>
+  <p class="soft">Si estás en riesgo o quieres avisar dónde estás, comparte tu ubicación con personas de confianza. Solo se envía cuando tú tocas el botón.</p>
+  <form id="seg" onsubmit="return false">
+    <label class="f">Contacto de confianza 1 (con código de país, ej. 5255…)<input type="tel" id="c1"></label>
+    <label class="f">Contacto de confianza 2<input type="tel" id="c2"></label>
+    <div class="fila"><button class="btn" type="button" id="ubi1">Enviar mi ubicación al contacto 1</button><button class="btn o" type="button" id="ubi2">Enviar al contacto 2</button></div>
+    <p class="soft" id="ubimsg" aria-live="polite"></p>
+  </form>
+  <p class="aviso">Para compartir en vivo: en WhatsApp toca Adjuntar, Ubicación y Compartir ubicación en tiempo real. En Google Maps toca tu foto y Compartir ubicación. La otra persona siempre sabe que lo compartes. Nunca uses estas herramientas para rastrear a alguien sin su permiso.</p>
+</main>
+
+<script>
+const PASOS = [
+  "Llama al 911 y reporta la desaparición de inmediato. No hace falta esperar 72 horas.",
+  "Acude a la Fiscalía de tu estado o a la Comisión Local de Búsqueda y pide tu folio.",
+  "Reúne fotos recientes, ropa, señas particulares, celular, redes sociales y último lugar y hora.",
+  "Anota dónde hay cámaras cercanas y pide que las revisen cuanto antes.",
+  "Pide a la autoridad que solicite a la compañía telefónica la localización del celular, con los trámites legales.",
+  "Si la persona compartía su ubicación contigo antes (Google Maps, WhatsApp, Find My), revisa la última ubicación y entrégala a la autoridad.",
+  "Guarda copia del reporte y anota el nombre de quien te atendió.",
+  "Comparte la ficha solo después de confirmarla con la autoridad."
+];
+const IDS = ["cuando","nombre","edad","estatura","cabello","senas","ropa","visto","tel","formato","c1","c2"];
+const $ = function(id){ return document.getElementById(id); };
+function leer(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function guardar(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+let marcados = leer("hc_pasos", []);
+PASOS.forEach(function(t, n){
+  const li = document.createElement("li");
+  const c = document.createElement("input"); c.type = "checkbox"; c.id = "p" + n; c.checked = marcados.indexOf(n) > -1;
+  const l = document.createElement("label"); l.htmlFor = c.id; l.textContent = t;
+  c.addEventListener("change", function(){
+    marcados = marcados.filter(function(v){ return v !== n; });
+    if (c.checked) { marcados.push(n); }
+    guardar("hc_pasos", marcados);
+  });
+  li.appendChild(c); li.appendChild(l); $("pasos").appendChild(li);
+});
+
+const datos = leer("hc_datos", {});
+IDS.forEach(function(id){
+  if (datos[id] !== undefined) { $(id).value = datos[id]; }
+  $(id).addEventListener("input", function(){ datos[id] = $(id).value; guardar("hc_datos", datos); if (id === "cuando") { reloj(); } });
+});
+$("menor").checked = !!datos.menor;
+function amber(){ $("amber").style.display = $("menor").checked ? "block" : "none"; }
+$("menor").addEventListener("change", function(){ datos.menor = $("menor").checked; guardar("hc_datos", datos); amber(); });
+amber();
+
+function reloj(){
+  const v = $("cuando").value;
+  if (!v) { $("tiempo").textContent = "--"; return; }
+  const ms = Date.now() - new Date(v).getTime();
+  if (ms < 0) { $("tiempo").textContent = "--"; $("msg").textContent = "Esa fecha es futura. Revisa la hora."; return; }
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  $("tiempo").textContent = h + " h " + m + " min";
+  $("msg").textContent = "Reporta ya. Las primeras horas son clave y no hay que esperar 72 horas.";
+}
+reloj(); setInterval(reloj, 60000);
+
+let foto = null, archivo = null;
+$("foto").addEventListener("change", function(e){
+  const f = e.target.files[0]; if (!f) { return; }
+  const r = new FileReader();
+  r.onload = function(){ const im = new Image(); im.onload = function(){ foto = im; }; im.src = r.result; };
+  r.readAsDataURL(f);
+});
+
+function lineas(x, texto, ancho){
+  const out = []; let cur = "";
+  texto.split(/\s+/).forEach(function(p){
+    const prueba = cur ? cur + " " + p : p;
+    if (x.measureText(prueba).width > ancho && cur) { out.push(cur); cur = p; } else { cur = prueba; }
+  });
+  if (cur) { out.push(cur); }
+  return out;
+}
+
+function resumen(){
+  const f = [["Nombre", $("nombre").value], ["Edad", $("edad").value], ["Menor de edad", $("menor").checked ? "Sí" : ""], ["Estatura y complexión", $("estatura").value], ["Cabello y ojos", $("cabello").value], ["Señas particulares", $("senas").value], ["Ropa", $("ropa").value], ["Visto por última vez", $("cuando").value ? $("cuando").value.replace("T", " ") : ""], ["Último lugar", $("visto").value], ["Contacto", $("tel").value]];
+  return "PERSONA DESAPARECIDA\n" + f.filter(function(d){ return d[1]; }).map(function(d){ return d[0] + ": " + d[1]; }).join("\n");
+}
+
+$("hacer").addEventListener("click", function(){
+  const H = parseInt($("formato").value, 10);
+  const c = document.createElement("canvas"); c.width = 1080; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, 1080, H);
+  const top = H > 1500 ? 220 : 140;
+  x.fillStyle = "#B3261E"; x.fillRect(0, 0, 1080, top);
+  x.fillStyle = "#FFFFFF"; x.font = "bold 78px sans-serif"; x.textAlign = "center";
+  x.fillText("PERSONA DESAPARECIDA", 540, top / 2 + 28, 1000);
+  const ps = H > 1500 ? 760 : 600, py = top + 30;
+  if (foto) {
+    const s = Math.min(foto.width, foto.height);
+    x.drawImage(foto, (foto.width - s) / 2, (foto.height - s) / 2, s, s, 540 - ps / 2, py, ps, ps);
+  } else { x.fillStyle = "#DDDDDD"; x.fillRect(540 - ps / 2, py, ps, ps); }
+  let y = py + ps + 80;
+  x.fillStyle = "#111111"; x.font = "bold 60px sans-serif";
+  x.fillText(($("nombre").value || "Nombre").toUpperCase(), 540, y, 1000);
+  y += 70; x.font = "36px sans-serif"; x.textAlign = "left";
+  const campos = [["Edad", $("edad").value + ($("menor").checked ? " (menor de edad)" : "")], ["Estatura", $("estatura").value], ["Cabello y ojos", $("cabello").value], ["Señas", $("senas").value], ["Ropa", $("ropa").value], ["Último lugar", $("visto").value]];
+  campos.forEach(function(d){
+    if (!d[1] || d[1].trim() === "") { return; }
+    lineas(x, d[0] + ": " + d[1], 960).slice(0, 2).forEach(function(l){ if (y < H - 170) { x.fillText(l, 60, y); y += 46; } });
+  });
+  x.fillStyle = "#B3261E"; x.fillRect(0, H - 120, 1080, 120);
+  x.fillStyle = "#FFFFFF"; x.textAlign = "center"; x.font = "bold 46px sans-serif";
+  x.fillText("Si tienes información: " + ($("tel").value || "911"), 540, H - 52, 1000);
+  $("img").src = c.toDataURL("image/png");
+  c.toBlob(function(b){
+    archivo = new File([b], "ficha-busqueda.png", {type: "image/png"});
+    $("bajar").href = URL.createObjectURL(b);
+  }, "image/png");
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(resumen());
+  $("resumen").value = resumen();
+  $("resultado").style.display = "block";
+  $("resultado").scrollIntoView({behavior: "smooth"});
+});
+
+$("compartir").addEventListener("click", function(){
+  if (archivo && navigator.canShare && navigator.canShare({files: [archivo]})) {
+    navigator.share({files: [archivo], text: "Ayúdanos a compartir"}).catch(function(){});
+  } else { alert("Tu navegador no permite compartir la imagen. Usa Guardar imagen."); }
+});
+$("copiar").addEventListener("click", function(){
+  try { navigator.clipboard.writeText($("resumen").value); } catch (e) { $("resumen").select(); }
+});
+$("borrar").addEventListener("click", function(){
+  if (!confirm("¿Borrar todos los datos guardados en este teléfono?")) { return; }
+  try { localStorage.clear(); } catch (e) {}
+  location.reload();
+});
+
+function enviar(id){
+  const tel = $(id).value.replace(/\D/g, "");
+  if (!tel) { $("ubimsg").textContent = "Escribe primero el número del contacto."; return; }
+  if (!navigator.geolocation) { $("ubimsg").textContent = "Tu navegador no permite usar la ubicación."; return; }
+  $("ubimsg").textContent = "Buscando tu ubicación…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    const link = "https://maps.google.com/?q=" + p.coords.latitude + "," + p.coords.longitude;
+    const t = "Necesito ayuda. Estoy aquí: " + link + " (" + new Date().toLocaleString("es-MX") + ")";
+    $("ubimsg").textContent = "Listo. Se abrirá WhatsApp para que envíes el mensaje.";
+    window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(t), "_blank");
+  }, function(){ $("ubimsg").textContent = "No pude obtener tu ubicación. Activa el permiso de ubicación."; }, {enableHighAccuracy: true, timeout: 15000});
+}
+$("ubi1").addEventListener("click", function(){ enviar("c1"); });
+$("ubi2").addEventListener("click", function(){ enviar("c2"); });
+
+if ("serviceWorker" in navigator) { window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
+</body>
+</html>
